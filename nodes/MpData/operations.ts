@@ -10,6 +10,7 @@ const ROUTING: Record<string, INodePropertyRouting> = {
 				'id',
 				'title',
 				'price',
+				'unknown.price',
 				'special_price',
 				'stock',
 				'rating',
@@ -28,6 +29,7 @@ const ROUTING: Record<string, INodePropertyRouting> = {
 				'id',
 				'title',
 				'price',
+				'unknown.price',
 				'special_price',
 				'special_price_for',
 				'stock',
@@ -41,7 +43,7 @@ const ROUTING: Record<string, INodePropertyRouting> = {
 	getProducts: {
 		request: {
 			method: 'GET',
-			url: '=/v1/{{ $parameter.resource }}/products/{{ toPathSegment($parameter.productIds) }}',
+			url: `=/v1/{{ $parameter.resource }}/products/{{ toPathSegment(String($parameter.productIds).replace(/\\s/g, '')) }}`,
 		},
 		...rowsOfIds({
 			name: 'products',
@@ -49,6 +51,7 @@ const ROUTING: Record<string, INodePropertyRouting> = {
 				'id',
 				'title',
 				'price',
+				'unknown.price',
 				'special_price',
 				'stock',
 				'description',
@@ -94,7 +97,7 @@ const ROUTING: Record<string, INodePropertyRouting> = {
 	getSellers: {
 		request: {
 			method: 'GET',
-			url: '=/v1/{{ $parameter.resource }}/sellers/{{ toPathSegment($parameter.sellerIds) }}',
+			url: `=/v1/{{ $parameter.resource }}/sellers/{{ toPathSegment(String($parameter.sellerIds).replace(/\\s/g, '')) }}`,
 		},
 		...rowsOfIds({
 			name: 'sellers',

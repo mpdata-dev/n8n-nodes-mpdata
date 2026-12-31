@@ -1,5 +1,7 @@
 import type { INodeProperties } from 'n8n-workflow';
 
+const WITHOUT_SPACES = "={{ String($value).replace(/\\s/g, '') }}";
+
 const productOf = (resource: string, link: string, regex: string): INodeProperties => ({
 	displayName: 'Product',
 	name: 'productId',
@@ -72,7 +74,7 @@ export const fields: INodeProperties[] = [
 		description:
 			'Up to 12 product IDs, separated by commas. You can find an ID <a href="https://mpdata.dev/en/docs/start/#use-your-own-products">in the product link</a>.',
 		displayOptions: { show: { operation: ['getPrices'] } },
-		routing: { send: { type: 'query', property: 'product_ids' } },
+		routing: { send: { type: 'query', property: 'product_ids', value: WITHOUT_SPACES } },
 	},
 	{
 		displayName: 'Product IDs',
@@ -88,12 +90,12 @@ export const fields: INodeProperties[] = [
 	productOf(
 		'ozon',
 		'https://www.ozon.ru/product/futbolka-happyfox-1173395288/',
-		'https?:\\/\\/(?:www\\.)?ozon\\.ru\\/product\\/(?:[^\\/?#]*-)?([0-9]+)',
+		'(?:https?:\\/\\/)?(?:www\\.)?ozon\\.ru\\/product\\/(?:[^\\/?#]*-)?([0-9]+)',
 	),
 	productOf(
 		'wb',
 		'https://www.wildberries.ru/catalog/152540730/detail.aspx',
-		'https?:\\/\\/(?:www\\.)?wildberries\\.ru\\/catalog\\/([0-9]+)',
+		'(?:https?:\\/\\/)?(?:www\\.)?wildberries\\.ru\\/catalog\\/([0-9]+)',
 	),
 	{
 		displayName: 'Seller IDs',
@@ -147,7 +149,7 @@ export const fields: INodeProperties[] = [
 				default: '',
 				description:
 					'Value IDs from <a href="https://mpdata.dev/en/docs/api/filters/">/filters</a>, separated by commas. A product must match at least one of the values you pass for each filter.',
-				routing: { send: { type: 'query', property: 'attribute_ids' } },
+				routing: { send: { type: 'query', property: 'attribute_ids', value: WITHOUT_SPACES } },
 			},
 			{
 				displayName: 'Brand IDs',
@@ -156,7 +158,7 @@ export const fields: INodeProperties[] = [
 				default: '',
 				description:
 					'Brand IDs from <a href="https://mpdata.dev/en/docs/api/filters/">/filters</a>, separated by commas',
-				routing: { send: { type: 'query', property: 'brand_ids' } },
+				routing: { send: { type: 'query', property: 'brand_ids', value: WITHOUT_SPACES } },
 			},
 			{
 				displayName: 'Category ID',
@@ -173,8 +175,11 @@ export const fields: INodeProperties[] = [
 				type: 'number',
 				typeOptions: { minValue: 0 },
 				default: 0,
-				description: 'Maximum price, in whole rubles',
-				routing: { send: { type: 'query', property: 'price_max' } },
+				description:
+					'Maximum price, in whole rubles. You get only products in the price range. Every page read costs 1 credit, even if no product on it fits.',
+				routing: {
+					request: { qs: { price_max: '={{ $value || undefined }}', price_strict: true } },
+				},
 			},
 			{
 				displayName: 'Minimum Price',
@@ -183,17 +188,8 @@ export const fields: INodeProperties[] = [
 				typeOptions: { minValue: 0 },
 				default: 0,
 				description:
-					'Minimum price, in whole rubles. <a href="https://mpdata.dev/en/docs/data/prices/#price-range-in-search">Which products may be missing</a>.',
-				routing: { send: { type: 'query', property: 'price_min' } },
-			},
-			{
-				displayName: 'Only in Price Range',
-				name: 'priceStrict',
-				type: 'boolean',
-				default: false,
-				description:
-					'Whether to get only products in the price range. <a href="https://mpdata.dev/en/docs/data/prices/#price-range-in-search">Every page read</a> costs 1 credit, even if no product on it fits.',
-				routing: { send: { type: 'query', property: 'price_strict' } },
+					'Minimum price, in whole rubles. You get only products in the price range. Every page read costs 1 credit, even if no product on it fits. <a href="https://mpdata.dev/en/docs/data/prices/#price-range-in-search">Which products may be missing</a>.',
+				routing: { request: { qs: { price_min: '={{ $value }}', price_strict: true } } },
 			},
 			{
 				displayName: 'Seller IDs',
@@ -202,7 +198,7 @@ export const fields: INodeProperties[] = [
 				default: '',
 				description:
 					'Seller IDs from <a href="https://mpdata.dev/en/docs/api/filters/">/filters</a>, separated by commas',
-				routing: { send: { type: 'query', property: 'seller_ids' } },
+				routing: { send: { type: 'query', property: 'seller_ids', value: WITHOUT_SPACES } },
 			},
 		],
 	},
@@ -304,7 +300,8 @@ export const fields: INodeProperties[] = [
 				name: 'withText',
 				type: 'boolean',
 				default: false,
-				description: 'Whether to return only reviews that include text, not just a rating',
+				description:
+					'Whether to return only reviews that include text, not just a rating. On Ozon, you also pay for the skipped reviews that have no text.',
 				routing: { send: { type: 'query', property: 'with_text' } },
 			},
 			{

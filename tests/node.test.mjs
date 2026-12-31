@@ -45,7 +45,12 @@ test('a list goes on through short and empty pages up to the limit', async () =>
 	const pages = [
 		{ returned_count: 2, reviews: [{ id: 'a' }, { id: 'b' }], next_cursor: 'one' },
 		{ returned_count: 0, reviews: [], next_cursor: 'two' },
-		{ returned_count: 1, reviews: [{ id: 'c' }], next_cursor: 'three' },
+		{
+			returned_count: 1,
+			reviews: [{ id: 'c' }],
+			incomplete_reason: 'not_loaded',
+			next_cursor: 'three',
+		},
 	];
 	const asked = [];
 	const rows = await routingOf('wb', 'getReviews').operations.pagination.call(
@@ -97,4 +102,83 @@ test('a refusal names the parameter and how long to wait', async () => {
 			httpCode: '429',
 		},
 	);
+});
+
+const readList = (operation, pages, qs = {}, parameters = {}) => {
+	const asked = [];
+	const reading = routingOf('ozon', operation).operations.pagination.call(
+		{
+			...context({ simplify: true, returnAll: true, ...parameters }),
+			makeRoutingRequest: async ({ options }) => {
+				asked.push(options.qs);
+				const page = pages[asked.length - 1];
+				if (page instanceof Error) throw page;
+				return [{ json: page }];
+			},
+		},
+		{ options: { qs } },
+	);
+	return reading.then((items) => ({ asked, rows: items.map(({ json }) => json) }));
+};
+
+test('an error on a later page keeps the rows already read', async () => {
+	const refusal = await received(routingOf('ozon', 'searchProducts'), {}, 429, {
+		code: 'rate_limited',
+		detail: 'A rate limit is reached.',
+		retry_after_seconds: 36,
+	}).catch((error) => error);
+	const first = { returned_count: 1, products: [{ id: '1', price: 5 }], next_cursor: 'one' };
+	const { rows } = await readList('searchProducts', [first, refusal]);
+	assert.deepEqual(rows, [
+		{ id: '1', price: 5 },
+		{
+			error: 'rate_limited',
+			description: 'A rate limit is reached.\nWait 36 seconds and retry.',
+		},
+	]);
+	await assert.rejects(readList('searchProducts', [refusal]), refusal);
+});
+
+test('a search in a price range stops after an answer without products', async () => {
+	const empty = {
+		returned_count: 0,
+		products: [],
+		products_complete: false,
+		incomplete_reason: 'not_loaded',
+		next_cursor: 'more',
+	};
+	const { asked, rows } = await readList('searchProducts', [empty, empty], { price_strict: true });
+	assert.equal(asked.length, 1);
+	assert.deepEqual(
+		rows.map(({ error }) => error),
+		['not_loaded'],
+	);
+});
+
+test('repeated rows are dropped and an incomplete list says why', async () => {
+	const { rows } = await readList('getReviews', [
+		{ returned_count: 2, reviews: [{ id: 'a' }, { id: 'b' }], next_cursor: 'one' },
+		{
+			returned_count: 2,
+			reviews: [{ id: 'b' }, { id: 'c' }],
+			reviews_complete: false,
+			incomplete_reason: 'reordered',
+			next_cursor: null,
+		},
+	]);
+	assert.deepEqual(
+		rows.map(({ id, error }) => id ?? error),
+		['a', 'b', 'c', 'reordered'],
+	);
+});
+
+test('a missing price says why', async () => {
+	const rows = await received(routingOf('ozon', 'getPrices'), { simplify: true }, 200, {
+		products: [{ id: '1', special_price: 90, unknown: { price: 'failed' } }, { id: '2' }],
+		unknown: { price: 'not_loaded' },
+	});
+	assert.deepEqual(rows, [
+		{ id: '1', unknown_price: 'failed', special_price: 90 },
+		{ id: '2', unknown_price: 'not_loaded' },
+	]);
 });

@@ -24,6 +24,16 @@ const HOW_TO_FIX: Record<string, string> = {
 		"The marketplace doesn't recognize the ID in the filter or didn't apply the filter.",
 };
 
+const WHY_INCOMPLETE: Record<string, string> = {
+	not_loaded:
+		"The last response had no products in the price range, so the search stopped. The list isn't complete.",
+	not_shown: "The marketplace doesn't show any more of this list.",
+	failed: "Part of the list couldn't be fetched. Request the list again.",
+	reordered: 'The list on the marketplace changed while it was read. Rows may be missing.',
+};
+
+const TROUBLES = ['failed', 'reordered'];
+
 interface List {
 	name: 'products' | 'reviews' | 'questions' | 'sellers';
 	fields: string[];
@@ -78,9 +88,13 @@ function simplified(answer: IDataObject, { name, fields }: List): IDataObject[] 
 	const notRead = (answer.not_read ?? []) as string[];
 	return [
 		...rows.map((row) => {
+			const known = {
+				...row,
+				unknown: { ...(answer.unknown as IDataObject), ...(row.unknown as IDataObject) },
+			};
 			const simple: IDataObject = {};
 			for (const path of fields) {
-				const value = valueAt(row, path);
+				const value = valueAt(known, path);
 				if (value !== undefined) simple[path.replace('.', '_')] = value;
 			}
 			return simple;
@@ -90,25 +104,24 @@ function simplified(answer: IDataObject, { name, fields }: List): IDataObject[] 
 	];
 }
 
-function itemsOf(
-	this: IExecuteSingleFunctions,
-	answer: INodeExecutionData,
-	list: List,
-): INodeExecutionData[] {
-	if (!this.getNodeParameter('simplify')) return [answer];
-	return simplified(answer.json, list).map((json) => ({ json }));
-}
-
 export function rowsOfIds(list: List): INodePropertyRouting {
 	return {
 		output: {
 			postReceive: [
 				refuseProblem,
 				async function (this: IExecuteSingleFunctions, [answer]: INodeExecutionData[]) {
-					return itemsOf.call(this, answer, list);
+					if (!this.getNodeParameter('simplify')) return [answer];
+					return simplified(answer.json, list).map((json) => ({ json }));
 				},
 			],
 		},
+	};
+}
+
+function refusalRow(error: NodeApiError): IDataObject {
+	return {
+		error: error.errorResponse?.code ?? 'no_answer',
+		description: [error.message, error.description].filter(Boolean).join('\n'),
 	};
 }
 
@@ -117,22 +130,52 @@ export function rowsOfPages(list: List): INodePropertyRouting {
 		this: IExecutePaginationFunctions,
 		request: DeclarativeRestApiSettings.ResultOptions,
 	): Promise<INodeExecutionData[]> {
+		const simplify = this.getNodeParameter('simplify') as boolean;
+		const inPriceRange = Boolean(request.options.qs?.price_strict);
 		const found: INodeExecutionData[] = [];
+		const seen = new Set<unknown>();
 		let left = this.getNodeParameter('returnAll')
 			? Infinity
 			: (this.getNodeParameter('limit') as number);
 		let cursor: string | null = null;
+		let trouble: string | undefined;
+		let reason: string | undefined;
 		do {
 			const qs: IDataObject = { ...request.options.qs, limit: Math.min(left, MOST_ROWS) };
 			if (cursor) qs.cursor = cursor;
-			const [answer] = await this.makeRoutingRequest({
-				...request,
-				options: { ...request.options, qs },
-			});
-			found.push(...itemsOf.call(this, answer, list));
-			left -= answer.json.returned_count as number;
+			let answer: INodeExecutionData;
+			try {
+				[answer] = await this.makeRoutingRequest({
+					...request,
+					options: { ...request.options, qs },
+				});
+			} catch (error) {
+				if (!cursor) throw new NodeApiError(this.getNode(), error as JsonObject);
+				return [...found, { json: refusalRow(error as NodeApiError) }];
+			}
+			const count = answer.json.returned_count as number;
+			if (simplify) {
+				const fresh = simplified(answer.json, list).filter(({ id }) => !seen.has(id));
+				for (const json of fresh) {
+					seen.add(json.id);
+					found.push({ json });
+				}
+				left -= fresh.length;
+			} else {
+				found.push(answer);
+				left -= count;
+			}
+			reason = answer.json[`${list.name}_complete`]
+				? undefined
+				: (answer.json.incomplete_reason as string);
+			if (reason && TROUBLES.includes(reason)) trouble ??= reason;
 			cursor = answer.json.next_cursor as string | null;
+			if (inPriceRange && count === 0) break;
 		} while (cursor && left > 0);
+		const missing = trouble ?? (left > 0 ? reason : undefined);
+		if (simplify && missing) {
+			found.push({ json: { error: missing, description: WHY_INCOMPLETE[missing] } });
+		}
 		return found;
 	}
 
