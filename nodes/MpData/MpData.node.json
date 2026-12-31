@@ -1,0 +1,30 @@
+{
+	"node": "n8n-nodes-mpdata.mpData",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Sales", "Marketing & Content", "Data & Storage"],
+	"alias": [
+		"ozon",
+		"wildberries",
+		"wb",
+		"marketplace",
+		"price monitoring",
+		"price tracking",
+		"reviews",
+		"stock",
+		"seller",
+		"scraper"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/mpdata-dev/n8n-nodes-mpdata?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://mpdata.dev/en/docs/"
+			}
+		]
+	}
+}

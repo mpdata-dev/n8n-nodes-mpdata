@@ -1,0 +1,60 @@
+{
+	"name": "n8n-nodes-mpdata",
+	"version": "0.1.0",
+	"description": "Prices, stock, and reviews from the Russian marketplaces Ozon and Wildberries for your service or AI agent",
+	"license": "MIT",
+	"homepage": "https://mpdata.dev/en",
+	"keywords": [
+		"n8n-community-node-package",
+		"ozon",
+		"wildberries",
+		"marketplace",
+		"price-monitoring",
+		"reviews",
+		"mpdata"
+	],
+	"author": {
+		"name": "MPData",
+		"email": "support@mpdata.dev"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/mpdata-dev/n8n-nodes-mpdata.git"
+	},
+	"bugs": {
+		"url": "https://github.com/mpdata-dev/n8n-nodes-mpdata/issues"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "n8n-node build && node --test tests/*.test.mjs",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/MpDataApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/MpData/MpData.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^1.8.2",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"typescript": "5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

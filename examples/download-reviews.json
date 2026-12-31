@@ -1,0 +1,83 @@
+{
+	"name": "Download reviews",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "fde337fe-a41b-550e-b3e7-9cfa734dc5dc",
+			"name": "Manual Trigger",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"resource": "wb",
+				"operation": "getReviews",
+				"productId": {
+					"__rl": true,
+					"mode": "url",
+					"value": "https://www.wildberries.ru/catalog/152540730/detail.aspx"
+				},
+				"limit": 100,
+				"options": {
+					"maxRating": 3,
+					"withText": true
+				}
+			},
+			"id": "ef6cb86f-7566-5c3f-ba9d-711a57cdb9b9",
+			"name": "Get reviews from Wildberries",
+			"type": "n8n-nodes-mpdata.mpData",
+			"typeVersion": 1,
+			"position": [
+				220,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"operation": "xlsx",
+				"options": {
+					"fileName": "reviews.xlsx"
+				}
+			},
+			"id": "6da35620-588b-5c32-902b-a4f9898d2027",
+			"name": "Convert to File",
+			"type": "n8n-nodes-base.convertToFile",
+			"typeVersion": 1.2,
+			"position": [
+				440,
+				0
+			]
+		}
+	],
+	"connections": {
+		"Manual Trigger": {
+			"main": [
+				[
+					{
+						"node": "Get reviews from Wildberries",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Get reviews from Wildberries": {
+			"main": [
+				[
+					{
+						"node": "Convert to File",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}

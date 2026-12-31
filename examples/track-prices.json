@@ -1,0 +1,128 @@
+{
+	"name": "Track prices",
+	"nodes": [
+		{
+			"parameters": {
+				"rule": {
+					"interval": [
+						{
+							"triggerAtHour": 9
+						}
+					]
+				}
+			},
+			"id": "47f3f5c7-dc5d-5657-bb39-8228eb1bed49",
+			"name": "Schedule Trigger",
+			"type": "n8n-nodes-base.scheduleTrigger",
+			"typeVersion": 1.4,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"resource": "ozon",
+				"operation": "getPrices",
+				"productIds": "1173395288,6216642010"
+			},
+			"id": "ab1e7198-008a-535a-ba52-b098776b2329",
+			"name": "Get prices from Ozon",
+			"type": "n8n-nodes-mpdata.mpData",
+			"typeVersion": 1,
+			"position": [
+				220,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "saved_at",
+							"name": "saved_at",
+							"type": "string",
+							"value": "={{ $now.toISO() }}"
+						}
+					]
+				},
+				"includeOtherFields": true,
+				"options": {}
+			},
+			"id": "8364615b-4dab-54a1-86ef-48c5ed9d641f",
+			"name": "Edit Fields",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.5,
+			"position": [
+				440,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"operation": "append",
+				"documentId": {
+					"__rl": true,
+					"mode": "list",
+					"value": ""
+				},
+				"sheetName": {
+					"__rl": true,
+					"mode": "list",
+					"value": ""
+				},
+				"columns": {
+					"mappingMode": "autoMapInputData",
+					"value": {}
+				}
+			},
+			"id": "885c8a34-16fa-52ce-9782-c729f8a00029",
+			"name": "Google Sheets",
+			"type": "n8n-nodes-base.googleSheets",
+			"typeVersion": 4.7,
+			"position": [
+				660,
+				0
+			]
+		}
+	],
+	"connections": {
+		"Schedule Trigger": {
+			"main": [
+				[
+					{
+						"node": "Get prices from Ozon",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Get prices from Ozon": {
+			"main": [
+				[
+					{
+						"node": "Edit Fields",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Edit Fields": {
+			"main": [
+				[
+					{
+						"node": "Google Sheets",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}
