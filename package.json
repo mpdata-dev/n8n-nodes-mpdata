@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-mpdata",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Prices, stock, and reviews from the Russian marketplaces Ozon and Wildberries for your service or AI agent",
 	"license": "MIT",
 	"homepage": "https://mpdata.dev/en",
