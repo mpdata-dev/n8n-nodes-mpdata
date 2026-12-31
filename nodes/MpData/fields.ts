@@ -9,7 +9,7 @@ const productOf = (resource: string, link: string, regex: string): INodeProperti
 	default: { mode: 'id', value: '' },
 	required: true,
 	description:
-		'You can find the product ID <a href="https://mpdata.dev/en/docs/start/#use-your-own-products">in the product link</a>',
+		'Enter the numeric ID from the <a href="https://mpdata.dev/en/docs/start/#use-your-own-products">product URL</a> or choose By URL to paste the link',
 	displayOptions: {
 		show: { resource: [resource], operation: ['getReviews', 'getQuestions'] },
 	},
@@ -30,7 +30,7 @@ const productOf = (resource: string, link: string, regex: string): INodeProperti
 					type: 'regex',
 					properties: {
 						regex: '[1-9][0-9]{0,18}',
-						errorMessage: 'Enter IDs only: up to 19 digits each, no leading zeros',
+						errorMessage: 'Enter one product ID with up to 19 digits and no leading zeros',
 					},
 				},
 			],
@@ -60,7 +60,7 @@ export const fields: INodeProperties[] = [
 		name: 'query',
 		type: 'string',
 		default: '',
-		description: 'The text to search for, in Russian',
+		description: 'Enter a Russian search term, such as наушники (headphones)',
 		displayOptions: { show: { operation: ['searchProducts'] } },
 		routing: { send: { type: 'query', property: 'query', value: '={{ $value || undefined }}' } },
 	},
@@ -72,7 +72,7 @@ export const fields: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. 1173395288,6216642010',
 		description:
-			'Up to 12 product IDs, separated by commas. You can find an ID <a href="https://mpdata.dev/en/docs/start/#use-your-own-products">in the product link</a>.',
+			'Enter up to 12 <a href="https://mpdata.dev/en/docs/start/#use-your-own-products">product IDs</a>, separated by commas',
 		displayOptions: { show: { operation: ['getPrices'] } },
 		routing: { send: { type: 'query', property: 'product_ids', value: WITHOUT_SPACES } },
 	},
@@ -84,7 +84,7 @@ export const fields: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. 6216642010,1173395288',
 		description:
-			'Up to 5 product IDs, separated by commas. You can find an ID <a href="https://mpdata.dev/en/docs/start/#use-your-own-products">in the product link</a>.',
+			'Enter up to 5 <a href="https://mpdata.dev/en/docs/start/#use-your-own-products">product IDs</a>, separated by commas',
 		displayOptions: { show: { operation: ['getProducts'] } },
 	},
 	productOf(
@@ -105,7 +105,7 @@ export const fields: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. 50771,65691',
 		description:
-			'Up to 20 seller IDs, separated by commas. You get them with a product, in <code>seller_id</code>.',
+			'Enter up to 20 seller IDs, separated by commas. Find <code>seller_id</code> in the simplified product details.',
 		displayOptions: { show: { operation: ['getSellers'] } },
 	},
 	{
@@ -148,7 +148,7 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				default: '',
 				description:
-					'Value IDs from <a href="https://mpdata.dev/en/docs/api/filters/">/filters</a>, separated by commas. A product must match at least one of the values you pass for each filter.',
+					'Enter comma-separated value IDs from <a href="https://mpdata.dev/en/docs/api/filters/">/filters</a>. Products must match at least one value for each filter.',
 				routing: { send: { type: 'query', property: 'attribute_ids', value: WITHOUT_SPACES } },
 			},
 			{
@@ -166,7 +166,7 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				default: '',
 				description:
-					'ID from the <a href="https://mpdata.dev/en/docs/api/categories/">category tree</a>. Pass either this or \'Query\'. If a Wildberries section has no product list of its own, use one of the categories inside it.',
+					'Choose an ID from the <a href="https://mpdata.dev/en/docs/api/categories/">category tree</a> instead of entering a query. If a Wildberries section has no products of its own, choose a subcategory.',
 				routing: { send: { type: 'query', property: 'category_id' } },
 			},
 			{
@@ -176,7 +176,7 @@ export const fields: INodeProperties[] = [
 				typeOptions: { minValue: 0 },
 				default: 0,
 				description:
-					'Maximum price, in whole rubles. You get only products in the price range. Every page read costs 1 credit, even if no product on it fits.',
+					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/data/prices/#price-range-in-search">Which products may be missing?</a>',
 				routing: {
 					request: { qs: { price_max: '={{ $value || undefined }}', price_strict: true } },
 				},
@@ -188,7 +188,7 @@ export const fields: INodeProperties[] = [
 				typeOptions: { minValue: 0 },
 				default: 0,
 				description:
-					'Minimum price, in whole rubles. You get only products in the price range. Every page read costs 1 credit, even if no product on it fits. <a href="https://mpdata.dev/en/docs/data/prices/#price-range-in-search">Which products may be missing</a>.',
+					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/data/prices/#price-range-in-search">Which products may be missing?</a>',
 				routing: { request: { qs: { price_min: '={{ $value }}', price_strict: true } } },
 			},
 			{
@@ -206,7 +206,7 @@ export const fields: INodeProperties[] = [
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
-		placeholder: 'Add option',
+		placeholder: 'Add Option',
 		default: {},
 		displayOptions: { show: { operation: ['searchProducts'] } },
 		options: [
@@ -216,7 +216,7 @@ export const fields: INodeProperties[] = [
 				type: 'options',
 				default: 'popular',
 				description:
-					'Order of the products. When you sort by price, Wildberries uses <code>price</code> and Ozon uses <code>special_price</code>.',
+					'When sorting by price, Wildberries uses <code>price</code> and Ozon uses <code>special_price</code>',
 				options: [
 					{ name: 'Cheapest First', value: 'price_asc' },
 					{ name: 'Highest Rated First', value: 'rating_desc' },
@@ -232,7 +232,7 @@ export const fields: INodeProperties[] = [
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
-		placeholder: 'Add option',
+		placeholder: 'Add Option',
 		default: {},
 		displayOptions: { show: { resource: ['ozon'], operation: ['getPrices'] } },
 		options: [
@@ -241,7 +241,7 @@ export const fields: INodeProperties[] = [
 				name: 'includeSeller',
 				type: 'boolean',
 				default: false,
-				description: 'Whether to include the seller',
+				description: 'Whether to include seller information with each price check',
 				routing: {
 					send: {
 						type: 'query',
@@ -256,7 +256,7 @@ export const fields: INodeProperties[] = [
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
-		placeholder: 'Add option',
+		placeholder: 'Add Option',
 		default: {},
 		displayOptions: { show: { operation: ['getReviews'] } },
 		options: [
@@ -266,7 +266,7 @@ export const fields: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to include seller replies and comments. The request then costs 3 credits and returns up to 20 reviews.',
+					'Whether to include seller replies and comments. Each request costs 3 credits and returns up to 20 reviews.',
 				displayOptions: { show: { '/resource': ['ozon'] } },
 				routing: {
 					send: {
@@ -283,7 +283,7 @@ export const fields: INodeProperties[] = [
 				typeOptions: { minValue: 1, maxValue: 5 },
 				default: 3,
 				description:
-					'Only reviews with this rating or lower. On Ozon, you can combine it only with the <code>rating_asc</code> sort order.',
+					'Include reviews with this many stars or fewer. On Ozon, choose Lowest Rating First or leave Sort unset.',
 				routing: { send: { type: 'query', property: 'max_rating' } },
 			},
 			{
@@ -292,16 +292,16 @@ export const fields: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to return only reviews of the variant with this product ID, not of other colors or sizes. On Wildberries, all sizes of a color share one ID, so you get the reviews of that color.',
+					'Whether to include only reviews for this product ID. On Wildberries, one ID covers all sizes of the same color.',
 				routing: { send: { type: 'query', property: 'variant_only' } },
 			},
 			{
-				displayName: 'Only With Text',
+				displayName: 'Reviews With Text Only',
 				name: 'withText',
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to return only reviews that include text, not just a rating. On Ozon, you also pay for the skipped reviews that have no text.',
+					'Whether to exclude ratings without text. On Ozon, excluded ratings still count toward the cost.',
 				routing: { send: { type: 'query', property: 'with_text' } },
 			},
 			{
@@ -309,7 +309,7 @@ export const fields: INodeProperties[] = [
 				name: 'sort',
 				type: 'options',
 				default: 'rating_asc',
-				description: 'Order of the reviews. By default, Ozon puts new and helpful reviews first.',
+				description: "Leave Sort unset for Ozon's default mix of recent and helpful reviews",
 				displayOptions: { show: { '/resource': ['ozon'] } },
 				options: [
 					{ name: 'Highest Rating First', value: 'rating_desc' },
@@ -322,7 +322,7 @@ export const fields: INodeProperties[] = [
 				name: 'sort',
 				type: 'options',
 				default: 'newest',
-				description: 'Order of the reviews. By default, Wildberries puts new ones first.',
+				description: 'Wildberries shows the newest reviews first by default',
 				displayOptions: { show: { '/resource': ['wb'] } },
 				options: [
 					{ name: 'Highest Rating First', value: 'rating_desc' },
