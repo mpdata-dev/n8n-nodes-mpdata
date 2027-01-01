@@ -2,6 +2,9 @@ import type { INodeProperties } from 'n8n-workflow';
 
 const WITHOUT_SPACES = "={{ String($value).replace(/\\s/g, '') }}";
 
+const PRICE_DESCRIPTION =
+	'Enter a whole number of rubles. See <a href="https://mpdata.dev/en/docs/api/search/#differences">which products may be missing</a>.';
+
 const productOf = (resource: string, link: string, regex: string): INodeProperties => ({
 	displayName: 'Product',
 	name: 'productId',
@@ -175,8 +178,7 @@ export const fields: INodeProperties[] = [
 				type: 'number',
 				typeOptions: { minValue: 0 },
 				default: 0,
-				description:
-					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/api/search/#differences">Which products may be missing?</a>',
+				description: PRICE_DESCRIPTION,
 				routing: {
 					request: { qs: { price_max: '={{ $value || undefined }}', price_strict: true } },
 				},
@@ -187,8 +189,7 @@ export const fields: INodeProperties[] = [
 				type: 'number',
 				typeOptions: { minValue: 0 },
 				default: 0,
-				description:
-					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/api/search/#differences">Which products may be missing?</a>',
+				description: PRICE_DESCRIPTION,
 				routing: { request: { qs: { price_min: '={{ $value }}', price_strict: true } } },
 			},
 			{
@@ -265,8 +266,7 @@ export const fields: INodeProperties[] = [
 				name: 'includeSellerReplies',
 				type: 'boolean',
 				default: false,
-				description:
-					'Whether to include seller replies and comments. Each request costs 3 credits and returns up to 20 reviews.',
+				description: 'Whether to include seller replies and comments',
 				displayOptions: { show: { '/resource': ['ozon'] } },
 				routing: {
 					send: {
@@ -300,8 +300,7 @@ export const fields: INodeProperties[] = [
 				name: 'withText',
 				type: 'boolean',
 				default: false,
-				description:
-					'Whether to exclude ratings without text. On Ozon, excluded ratings still count toward the cost.',
+				description: 'Whether to exclude ratings without text',
 				routing: { send: { type: 'query', property: 'with_text' } },
 			},
 			{

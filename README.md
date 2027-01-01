@@ -33,9 +33,7 @@ Under **Resource**, choose **Ozon** or **Wildberries (WB)**. Both support the fo
 
 A page of search results has about 8 products on Ozon or up to 100 on Wildberries.
 
-**Price filters.** Each page costs 1 credit, even if no products match your price range. A single request can read up to 20 pages without a match. If a request returns no products, the node stops.
-
-**Reviews With Text Only.** On Ozon, ratings without text still count toward the cost, even when you exclude them.
+**Price filters.** A single request can read up to 20 pages without a match. If a request returns no products, the node stops.
 
 The node also works as a tool for the n8n AI Agent.
 
@@ -45,7 +43,7 @@ One MPData API key works for both marketplaces. You get 1,000 free credits in yo
 
 1. [Get an API key](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=n8n-nodes-mpdata).
 2. In n8n, create an **MPData API** credential and paste the key into **API Key**.
-3. Click **Save**. n8n checks the key at no charge.
+3. Click **Save**.
 
 ## Compatibility
 
@@ -79,7 +77,7 @@ This node needs n8n 2.46.1 or later. Tested with n8n 3.7.9.
 
 **Batch requests.** By default, n8n sends a request for each input item at the same time. To stay within the [rate limit](https://mpdata.dev/en/docs/limits/), open **Settings → Request Options → Add Option → Batching**. The Free plan allows 2 requests per second. For **Get Prices**, set **Items per Batch** to `2` and **Batch Interval (ms)** to `1000`.
 
-**If one item fails**, set **On Error** to **Continue** to keep the other results. **Retry On Fail** reruns every input item. You'll pay again for items that already succeeded.
+**If one item fails**, set **On Error** to **Continue** to keep the other results. **Retry On Fail** reruns every input item.
 
 ## Example workflows
 
