@@ -1,6 +1,6 @@
 # n8n-nodes-mpdata
 
-Use the [MPData](https://mpdata.dev/en/?utm_source=github&utm_medium=readme&utm_content=n8n-nodes-mpdata) community node to search Ozon and Wildberries, compare prices, check stock, and read buyer reviews in your n8n workflows.
+Use the [MPData](https://mpdata.dev/en/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=n8n-nodes-mpdata) community node to search Ozon and Wildberries, compare prices, check stock, and read buyer reviews in your n8n workflows.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/n8n-community-license/) workflow automation platform.
 
@@ -43,7 +43,7 @@ The node also works as a tool for the n8n AI Agent.
 
 One MPData API key works for both marketplaces. You get 1,000 free credits in your first month and 200 each month after that. No card required.
 
-1. [Get an API key](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=n8n-nodes-mpdata).
+1. [Get an API key](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=n8n-nodes-mpdata).
 2. In n8n, create an **MPData API** credential and paste the key into **API Key**.
 3. Click **Save**. n8n checks the key at no charge.
 
@@ -92,7 +92,7 @@ Copy the contents of a workflow file, paste them into the n8n editor, and select
 
 * [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 * [MPData documentation](https://mpdata.dev/en/docs/)
-* [Pricing](https://mpdata.dev/en/pricing/?utm_source=github&utm_medium=readme&utm_content=n8n-nodes-mpdata)
+* [Pricing](https://mpdata.dev/en/pricing/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=n8n-nodes-mpdata)
 * Support: [support@mpdata.dev](mailto:support@mpdata.dev)
 
 ## License

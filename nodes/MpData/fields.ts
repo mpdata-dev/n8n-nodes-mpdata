@@ -176,7 +176,7 @@ export const fields: INodeProperties[] = [
 				typeOptions: { minValue: 0 },
 				default: 0,
 				description:
-					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/data/prices/#price-range-in-search">Which products may be missing?</a>',
+					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/api/search/#differences">Which products may be missing?</a>',
 				routing: {
 					request: { qs: { price_max: '={{ $value || undefined }}', price_strict: true } },
 				},
@@ -188,7 +188,7 @@ export const fields: INodeProperties[] = [
 				typeOptions: { minValue: 0 },
 				default: 0,
 				description:
-					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/data/prices/#price-range-in-search">Which products may be missing?</a>',
+					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/api/search/#differences">Which products may be missing?</a>',
 				routing: { request: { qs: { price_min: '={{ $value }}', price_strict: true } } },
 			},
 			{
