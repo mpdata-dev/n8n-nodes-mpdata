@@ -2,6 +2,9 @@ import type { INodeProperties } from 'n8n-workflow';
 
 const WITHOUT_SPACES = "={{ String($value).replace(/\\s/g, '') }}";
 
+const PRICE_DESCRIPTION =
+	'Enter a whole number of rubles. See <a href="https://mpdata.dev/en/docs/api/search/#differences">which products may be missing</a>.';
+
 const productOf = (resource: string, link: string, regex: string): INodeProperties => ({
 	displayName: 'Product',
 	name: 'productId',
@@ -175,8 +178,7 @@ export const fields: INodeProperties[] = [
 				type: 'number',
 				typeOptions: { minValue: 0 },
 				default: 0,
-				description:
-					'Enter a whole number of rubles. See <a href="https://mpdata.dev/en/docs/api/search/#differences">which products may be missing</a>.',
+				description: PRICE_DESCRIPTION,
 				routing: {
 					request: { qs: { price_max: '={{ $value || undefined }}', price_strict: true } },
 				},
@@ -187,8 +189,7 @@ export const fields: INodeProperties[] = [
 				type: 'number',
 				typeOptions: { minValue: 0 },
 				default: 0,
-				description:
-					'Enter a whole number of rubles. See <a href="https://mpdata.dev/en/docs/api/search/#differences">which products may be missing</a>.',
+				description: PRICE_DESCRIPTION,
 				routing: { request: { qs: { price_min: '={{ $value }}', price_strict: true } } },
 			},
 			{
