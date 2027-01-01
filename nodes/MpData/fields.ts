@@ -176,7 +176,7 @@ export const fields: INodeProperties[] = [
 				typeOptions: { minValue: 0 },
 				default: 0,
 				description:
-					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/api/search/#differences">Which products may be missing?</a>',
+					'Enter a whole number of rubles. See <a href="https://mpdata.dev/en/docs/api/search/#differences">which products may be missing</a>.',
 				routing: {
 					request: { qs: { price_max: '={{ $value || undefined }}', price_strict: true } },
 				},
@@ -188,7 +188,7 @@ export const fields: INodeProperties[] = [
 				typeOptions: { minValue: 0 },
 				default: 0,
 				description:
-					'Enter a whole number of rubles. Each page costs 1 credit, even if no products match. <a href="https://mpdata.dev/en/docs/api/search/#differences">Which products may be missing?</a>',
+					'Enter a whole number of rubles. See <a href="https://mpdata.dev/en/docs/api/search/#differences">which products may be missing</a>.',
 				routing: { request: { qs: { price_min: '={{ $value }}', price_strict: true } } },
 			},
 			{
@@ -265,8 +265,7 @@ export const fields: INodeProperties[] = [
 				name: 'includeSellerReplies',
 				type: 'boolean',
 				default: false,
-				description:
-					'Whether to include seller replies and comments. Each request costs 3 credits and returns up to 20 reviews.',
+				description: 'Whether to include seller replies and comments',
 				displayOptions: { show: { '/resource': ['ozon'] } },
 				routing: {
 					send: {
@@ -300,8 +299,7 @@ export const fields: INodeProperties[] = [
 				name: 'withText',
 				type: 'boolean',
 				default: false,
-				description:
-					'Whether to exclude ratings without text. On Ozon, excluded ratings still count toward the cost.',
+				description: 'Whether to exclude ratings without text',
 				routing: { send: { type: 'query', property: 'with_text' } },
 			},
 			{

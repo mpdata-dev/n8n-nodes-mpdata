@@ -10,6 +10,6 @@ labels: bug
 
 **Resource and operation:**
 
-**Request ID from the `x-request-id` header or the error text:** (don't include your API key)
+**Request ID from the `x-request-id` header or the error text:**
 
 **n8n version and node version:**
